@@ -1,5 +1,5 @@
 import type Lenis from 'lenis'
-import { profile, projects, field, why, stats } from './content'
+import { profile, projects, fieldItems, why, stats } from './content'
 
 type Ctx = {
   getMode: () => 'eng' | 'exec'
@@ -64,7 +64,7 @@ export function initTerminal(ctx: Ctx) {
     field: {
       d: 'client work at Idoption',
       run: () => {
-        print(field.map((f) => `  <span class="c">▸</span> ${f.title} <span class="d">· ${f.kicker}</span>`).join('\n'))
+        print(fieldItems.map((f) => `  <span class="c">▸</span> ${f.title} <span class="d">· ${f.kicker}</span>`).join('\n'))
       },
     },
     stats: {

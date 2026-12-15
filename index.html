@@ -33,8 +33,8 @@
     <header class="nav" id="nav">
       <a href="#top" class="nav__logo" data-cursor="hover" aria-label="Back to top"><i></i>RC</a>
       <nav class="nav__links" aria-label="Sections">
-        <a href="#field">Field</a>
         <a href="#work">Work</a>
+        <a href="#field">Field</a>
         <a href="#method">Method</a>
         <a href="#experience">Experience</a>
         <a href="#about">About</a>
@@ -79,56 +79,48 @@
       </section>
 
       <!-- MANIFESTO -->
-      <section class="section" id="manifesto">
-        <div class="eyebrow mono"><b>01</b> The gap I work in</div>
+      <section class="section manifesto" id="manifesto">
         <p class="manifesto__text" id="manifestoText">
-          Most AI projects don't die on the model. They die between the demo and the business. That's exactly where I work: in the room with the people who'll use it, with my hands in the code.
+          Most AI projects don't die on the model. They die between the demo and the business. That's where I work.
         </p>
         <div class="duo">
           <div class="duo__col reveal">
-            <span class="mono" style="color: var(--c2)">To engineers, I say</span>
+            <span class="mono">To engineers</span>
             <h3>“Here's the eval set, the traces, and the p95.”</h3>
-            <ul>
-              <li>Agents & tool use (LangGraph), hybrid RAG, structured outputs</li>
-              <li>Golden sets, LLM-as-judge audits, injection tests, cost per call</li>
-              <li>FastAPI, Docker, CI, dbt, Snowflake, GCP, Terraform, MLflow</li>
-            </ul>
           </div>
           <div class="duo__col reveal">
-            <span class="mono" style="color: var(--c2)">To executives, I say</span>
+            <span class="mono">To executives</span>
             <h3>“Here's what it saves, and how we'll know.”</h3>
-            <ul>
-              <li>Use-case discovery workshops with business teams</li>
-              <li>ROI models: demonstrated gains vs. potential, never mixed</li>
-              <li>Pilots with go/no-go gates, adoption plans, exec read-outs</li>
-            </ul>
           </div>
         </div>
       </section>
 
       <!-- STATS -->
-      <section class="section" style="padding-top: 0" id="stats">
+      <section class="section stats-wrap" id="stats">
         <div class="stats" id="statsGrid"></div>
       </section>
 
+      <!-- WORK -->
+      <section class="work" id="work">
+        <div class="section work__head">
+          <div class="eyebrow mono"><b>01</b> Selected work</div>
+          <div class="work__intro">
+            <h2 class="h2"><span class="line-mask"><span>Shipped,</span></span><span class="line-mask"><span><em>not</em> slideware.</span></span></h2>
+            <p data-dual="workIntro"></p>
+          </div>
+        </div>
+        <div id="showcases"></div>
+      </section>
+
       <!-- FIELD -->
-      <section class="section" id="field" style="padding-top: 40px">
+      <section class="section" id="field">
         <div class="eyebrow mono"><b>02</b> In the field · Idoption</div>
         <div class="work__intro">
           <h2 class="h2"><span class="line-mask"><span>Deployed at</span></span><span class="line-mask"><span><em>real</em> companies.</span></span></h2>
           <p data-dual="fieldIntro"></p>
         </div>
-        <div id="fieldGrid" class="field"></div>
-      </section>
-
-      <!-- WORK -->
-      <section class="section" id="work">
-        <div class="eyebrow mono"><b>03</b> Selected work</div>
-        <div class="work__intro">
-          <h2 class="h2"><span class="line-mask"><span>Shipped,</span></span><span class="line-mask"><span><em>not</em> slideware.</span></span></h2>
-          <p data-dual="workIntro"></p>
-        </div>
-        <div class="stack" id="stack"></div>
+        <div class="field2" id="fieldTop"></div>
+        <div class="acc" id="fieldList"></div>
       </section>
 
       <!-- METHOD -->
@@ -136,51 +128,39 @@
         <div class="method__pin" id="methodPin">
           <div class="method__head">
             <div>
-              <div class="eyebrow mono"><b>04</b> How I deploy</div>
+              <div class="eyebrow mono"><b>03</b> How I deploy</div>
               <h2 class="h2"><span class="line-mask"><span>From irritant</span></span><span class="line-mask"><span>to <em>production.</em></span></span></h2>
             </div>
-            <p>Six steps I run with every client. Each one comes with a receipt from my own work.</p>
+            <p>Six steps, each with a receipt from my own work.</p>
           </div>
           <div class="method__track" id="methodTrack"></div>
           <div class="method__progress"><i id="methodBar"></i></div>
         </div>
       </section>
 
-      <!-- MORE -->
-      <section class="section" id="more">
-        <div class="eyebrow mono"><b>05</b> More builds</div>
-        <h2 class="h2"><span class="line-mask"><span>The <em>long tail.</em></span></span></h2>
-        <div class="list" id="list"></div>
-      </section>
-
       <!-- EXPERIENCE -->
       <section class="section" id="experience">
-        <div class="eyebrow mono"><b>06</b> Experience</div>
+        <div class="eyebrow mono"><b>04</b> Experience</div>
         <h2 class="h2"><span class="line-mask"><span>Where I learned</span></span><span class="line-mask"><span>to <em>listen first.</em></span></span></h2>
         <div class="xp" id="xp"></div>
       </section>
 
       <!-- TOOLBOX -->
-      <section class="section" id="toolbox" style="padding-left: 0; padding-right: 0">
-        <div style="padding: 0 var(--pad)">
-          <div class="eyebrow mono"><b>07</b> Toolbox</div>
-        </div>
+      <section class="section toolbox" id="toolbox">
+        <div class="eyebrow mono" style="padding: 0 var(--pad)"><b>05</b> Toolbox</div>
         <div id="marquees"></div>
-        <div style="padding: 0 var(--pad)">
-          <div class="toolbox__groups" id="toolGroups"></div>
-        </div>
       </section>
 
       <!-- EDUCATION -->
       <section class="section" id="education">
-        <div class="eyebrow mono"><b>08</b> Education</div>
+        <div class="eyebrow mono"><b>06</b> Education</div>
         <h2 class="h2"><span class="line-mask"><span>Trained in <em>both</em></span></span><span class="line-mask"><span>languages.</span></span></h2>
         <div class="edu" id="edu"></div>
       </section>
 
       <!-- ABOUT -->
       <section class="section" id="about">
-        <div class="eyebrow mono"><b>09</b> About</div>
+        <div class="eyebrow mono"><b>07</b> About</div>
         <div class="about">
           <div class="portrait" data-cursor="label" data-cursor-label="Hi!">
             <img src="robin.jpg" alt="Portrait of Robin Cacarié" loading="lazy" id="portraitImg" />
@@ -192,15 +172,21 @@
 
       <!-- WHY MISTRAL -->
       <section class="section" id="why">
-        <div class="eyebrow mono"><b>10</b> Why Mistral</div>
+        <div class="eyebrow mono"><b>08</b> Why Mistral</div>
         <h2 class="h2"><span class="line-mask"><span>Run AI on <em>their</em></span></span><span class="line-mask"><span>terms.</span></span></h2>
         <div class="why" id="whyGrid"></div>
+      </section>
+
+      <!-- MORE -->
+      <section class="section" id="more">
+        <div class="eyebrow mono"><b>09</b> The long tail</div>
+        <div class="list" id="list"></div>
       </section>
 
       <!-- CONTACT -->
       <section class="section contact" id="contact">
         <div>
-          <div class="eyebrow mono"><b>11</b> Contact</div>
+          <div class="eyebrow mono"><b>10</b> Contact</div>
           <h2 class="contact__big">
             <span class="line-mask"><span>Let's deploy</span></span>
             <span class="line-mask"><span><em class="grad-text">something.</em></span></span>
@@ -217,6 +203,14 @@
         </footer>
       </section>
     </main>
+
+    <aside class="drawer" id="drawer" aria-hidden="true">
+      <div class="drawer__scrim" data-close></div>
+      <div class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" data-lenis-prevent>
+        <button class="drawer__close mono" type="button" data-close aria-label="Close case study">Close ✕</button>
+        <div id="drawerBody"></div>
+      </div>
+    </aside>
 
     <div class="term" id="term" role="dialog" aria-modal="true" aria-label="Terminal">
       <div class="term__win">
