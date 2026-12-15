@@ -216,6 +216,8 @@ export async function initHero(canvas: HTMLCanvasElement, opts: { reducedMotion:
     const neededDist = fitW / 2 / (Math.tan(vFov / 2) * camera.aspect)
     camera.position.z = Math.max(12.5, neededDist)
     camera.updateProjectionMatrix()
+    // on narrow screens, keep the name in the upper-middle band whatever the height
+    if (isMobile) points.position.y = 2 * Math.tan(vFov / 2) * camera.position.z * 0.13
   }
   resize()
   window.addEventListener('resize', resize)
