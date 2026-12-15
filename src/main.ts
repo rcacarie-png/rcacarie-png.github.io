@@ -41,7 +41,7 @@ function render() {
   $('#showcases').innerHTML = projects
     .map((p, i) => {
       const media = p.phone
-        ? `<div class="sc__phonebg" style="--logo:url(${p.logo})"></div>
+        ? `<div class="sc__phonebg" style="--logo:url(/${p.logo})"></div>
            <div class="phone"><div class="phone__screen">${p.phone.map((s, k) => `<img src="${s}" alt="FoodyLog screen ${k + 1}" loading="lazy" class="${k === 0 ? 'on' : ''}" />`).join('')}</div></div>`
         : `<video class="sc__video" muted loop playsinline preload="none" poster="${p.poster}" data-src="${p.video}"></video>`
       return `
