@@ -1,20 +1,18 @@
-import './style.css'
+import './v3.css'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
-import { initHero } from './hero'
+import { initCloche } from './cloche'
 import {
-  profile, dual, stats, pilot, fieldItems, projects, more, method, xp, toolRows,
-  education, about, facts, why, type Dual, type Stat, type Project,
+  profile, dual, intro, projects, tile, service, pilot, fieldItems, xp, hobbies, quiz, why, more, toolRows,
+  type Dual, type Project, type Hobby,
 } from './content'
-import { initTerminal } from './terminal'
 
 gsap.registerPlugin(ScrollTrigger)
 
 type Mode = 'eng' | 'exec'
 const root = document.documentElement
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const isTouch = window.matchMedia('(hover: none)').matches
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T
 const $$ = <T extends HTMLElement = HTMLElement>(s: string) => Array.from(document.querySelectorAll(s)) as T[]
 
@@ -26,167 +24,208 @@ root.dataset.mode = mode
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const D = (d: Dual, tag = 'span', cls = '') =>
   `<${tag} class="dl ${cls}" data-eng="${esc(d.eng)}" data-exec="${esc(d.exec)}">${d[mode]}</${tag}>`
-const arrow = `<svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 10L10 2M10 2H4M10 2V8" stroke="currentColor" stroke-width="1.4"/></svg>`
+
+const icons: Record<Hobby['icon'], string> = {
+  kettlebell: `<svg viewBox="0 0 80 80" fill="none" stroke="#151515" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M27 30c0-10 6-16 13-16s13 6 13 16"/><path d="M24 30h32"/><circle cx="40" cy="50" r="18" fill="#151515"/><path d="M33 50h14" stroke="#f2c14e"/></svg>`,
+  ball: `<svg viewBox="0 0 80 80" fill="none" stroke="#151515" stroke-width="4" stroke-linecap="round"><circle cx="40" cy="40" r="26" fill="#fff"/><path d="M40 14c-4 12-2 22 6 30M66 42c-12-2-22 2-28 10M18 52c10-6 14-16 12-28"/></svg>`,
+  mic: `<svg viewBox="0 0 80 80" fill="none" stroke="#151515" stroke-width="4" stroke-linecap="round"><rect x="30" y="12" width="20" height="34" rx="10" fill="#151515"/><path d="M22 38c0 10 8 18 18 18s18-8 18-18M40 56v12M30 68h20"/></svg>`,
+  buzzer: `<svg viewBox="0 0 80 80" fill="none" stroke="#151515" stroke-width="4" stroke-linecap="round"><path d="M18 58h44v8H18z" fill="#151515"/><path d="M24 58c0-12 7-20 16-20s16 8 16 20" fill="#fff"/><path d="M40 20v8M24 26l4 6M56 26l-4 6"/></svg>`,
+}
 
 /* ------------------------------------------------------------------ render */
 function render() {
   $$('[data-dual]').forEach((el) => {
-    const d = dual[el.dataset.dual!]
+    const key = el.dataset.dual!
+    const d = key === 'intro' ? intro : dual[key]
     if (d) el.outerHTML = D(d, el.tagName.toLowerCase(), el.className)
   })
 
-  renderStats()
-
-  // showcases
-  $('#showcases').innerHTML = projects
+  $('#tiles').innerHTML = projects
     .map((p, i) => {
-      const media = p.phone
-        ? `<div class="sc__phonebg" style="--logo:url(/${p.logo})"></div>
-           <div class="phone"><div class="phone__screen">${p.phone.map((s, k) => `<img src="${s}" alt="FoodyLog screen ${k + 1}" loading="lazy" class="${k === 0 ? 'on' : ''}" />`).join('')}</div></div>`
-        : `<video class="sc__video" muted loop playsinline preload="none" poster="${p.poster}" data-src="${p.video}"></video>`
+      const t = tile[p.id]
+      const rot = [-2, 2.5, -2.5, 2, -1.5][i % 5]
+      const screen = p.phone
+        ? `<img class="tile__logo" src="${p.logo}" alt="" loading="lazy" />
+           <div class="tile__screen tile__screen--phone" style="--rot:${rot}deg"><div class="ph">${p.phone.map((s, k) => `<img src="${s}" alt="FoodyLog screen ${k + 1}" loading="lazy" class="${k === 0 ? 'on' : ''}" />`).join('')}</div></div>`
+        : `<div class="tile__screen" style="--rot:${rot}deg"><video muted loop playsinline preload="none" poster="${p.poster}" data-src="${p.video}"></video></div>`
       return `
-    <article class="sc ${i % 2 ? 'sc--rev' : ''}" id="p-${p.id}" style="--accent:${p.accent}">
-      <div class="sc__media" data-open="${p.id}" data-cursor="label" data-cursor-label="Case study">
-        <div class="sc__frame">${media}</div>
-      </div>
-      <div class="sc__info">
-        <div class="sc__meta mono"><span class="idx">${p.index}</span><span>${p.context}</span></div>
-        <h3 class="sc__title">${p.title}</h3>
-        <p class="sc__tag">${p.tagline}</p>
-        ${D(p.pitch, 'p', 'sc__pitch')}
-        <div class="sc__keys">${p.keys.map((k) => `<div><b>${k.v}</b><span>${k.l}</span></div>`).join('')}</div>
-        <div class="sc__foot">
-          <button class="btn-case" type="button" data-open="${p.id}" data-cursor="hover"><span>Open case study</span><i>+</i></button>
-          <span class="sc__stack mono">${p.stack.join(' · ')}</span>
-        </div>
-      </div>
-    </article>`
+      <article class="tile ${i === 0 ? 'tile--wide' : ''}" style="--bg:${t.bg};--ink-t:${t.ink}" data-open="${p.id}" id="p-${p.id}" tabindex="0" role="button" aria-label="Open the ${p.title} case study">
+        <div class="tile__top"><div><b>${p.title}</b>${p.context}</div><div class="k"><strong>${p.keys[0].v}</strong>${p.keys[0].l}</div></div>
+        ${screen}
+        <span class="tile__cap">${p.title} · open the case</span>
+      </article>`
     })
     .join('')
 
-  // field: featured pilot + inventory screenshot
+  $('#serviceTrack').innerHTML = service
+    .map(
+      (c) => `<article class="course"><div class="course__n"><span>${c.n}</span><span>${c.title}</span></div><h3 class="course__verb">${c.verb}</h3><p>${c.text}</p><div class="course__proof">${c.proof}</div></article>`,
+    )
+    .join('')
+
   $('#fieldTop').innerHTML = `
     <article class="pilot reveal">
-      <span class="mono pilot__k">${pilot.kicker}</span>
+      <span class="tag">${pilot.kicker}</span>
       <h3>${pilot.title}</h3>
       ${D(pilot.text, 'p', 'pilot__text')}
       <div class="pilot__nums">${pilot.numbers.map((n) => `<div><b>${n.v}</b><span>${n.l}</span></div>`).join('')}</div>
     </article>
-    <a class="shot reveal" href="https://idoption-cas-usage-public-site.up.railway.app" target="_blank" rel="noopener" data-cursor="label" data-cursor-label="Open">
-      <div class="shot__bar"><i></i><i></i><i></i><span class="mono">use-case inventory · built by me</span></div>
-      <img src="media/uc-1.jpg" alt="The AI use-case inventory web app" loading="lazy" />
-      <span class="shot__cap mono">350+ use cases · Next.js · Microsoft Graph · live</span>
+    <a class="shot reveal" href="https://idoption-cas-usage-public-site.up.railway.app" target="_blank" rel="noopener">
+      <img src="media/uc-1.jpg" alt="The AI use-case inventory app I built" loading="lazy" />
+      <span class="pill">The use-case inventory I built · live ↗</span>
     </a>`
-
   $('#fieldList').innerHTML = fieldItems
     .map(
-      (f, i) => `<div class="acc__item reveal">
-      <button class="acc__head" type="button" aria-expanded="false" data-cursor="hover">
-        <span class="acc__n mono">${String(i + 1).padStart(2, '0')}</span>
+      (f) => `<div class="acc__item reveal">
+      <button class="acc__head" type="button" aria-expanded="false">
         <span class="acc__title">${f.title}</span>
         ${D(f.text, 'span', 'acc__line')}
         <span class="acc__plus" aria-hidden="true"></span>
       </button>
-      <div class="acc__body"><div class="acc__inner"><span class="mono">${f.kicker}</span>${D(f.detail, 'p')}</div></div>
+      <div class="acc__body"><div class="acc__inner"><span class="tag">${f.kicker}</span>${D(f.detail, 'p')}</div></div>
     </div>`,
     )
     .join('')
 
-  // method
-  $('#methodTrack').innerHTML = method
+  const roadColors = ['#a9c8e8', '#b9c98a', '#c9cff5', '#f2c14e', '#e8b4a6', '#d7c6ef', '#f4d9a8']
+  type Row = { when: string; role: string; org: string; where: string; now?: boolean; note?: Dual; school?: boolean }
+  const rows: Row[] = [
+    { ...xp[0], note: xp[0].points[0] },
+    { when: '2025 — 2027', role: 'MSc Data & AI for Business', org: 'Albert School × Mines Paris-PSL', where: 'taught in English', school: true, note: { eng: 'LLMs, RAG, agents, MLOps, cloud data engineering, AI strategy.', exec: 'The engineering, and the business case for it.' } },
+    { ...xp[1], note: xp[1].points[0] },
+    { ...xp[2] },
+    { ...xp[3] },
+    { when: '2020 — 2025', role: 'Bachelor in Economics & Management', org: 'IAE Lyon · Vatel Lyon (hospitality)', where: 'finance, management control, statistics', school: true },
+    { ...xp[4], note: xp[4].points[0] },
+  ]
+  $('#roadList').innerHTML = rows
     .map(
-      (s) => `<article class="step"><span class="step__n">${s.n}</span><h3>${s.title}</h3><p>${s.text}</p><div class="step__proof"><span class="mono">Receipt</span>${s.proof}</div></article>`,
+      (x, i) => `<li class="reveal ${x.school ? 'is-school' : ''}" style="--c:${roadColors[i % roadColors.length]}">
+      <span class="road__when">${x.when}</span>
+      <span class="road__role">${x.role}${x.now ? '<span class="road__now">now</span>' : ''}${x.school ? '<span class="road__now road__now--school">school</span>' : ''}<small>${x.org} · ${x.where}</small></span>
+      <span class="road__note">${x.note ? D(x.note) : ''}</span>
+    </li>`,
     )
     .join('')
 
-  // long tail
-  $('#list').innerHTML = more
-    .map((m, i) => {
-      const tag = m.url ? 'a' : 'div'
-      const attrs = m.url ? `href="${m.url}" target="_blank" rel="noopener" data-cursor="label" data-cursor-label="Open"` : ''
-      return `<${tag} class="row reveal" ${attrs}>
-        <span class="row__idx mono">${String(i + 1).padStart(2, '0')}</span>
-        <span class="row__title">${m.title}</span>
-        ${D(m.desc, 'span', 'row__desc')}
-        <span class="row__tags mono">${m.tags}</span>
-        <span class="row__go">${m.url ? arrow.replace(/11/g, '16') : ''}</span>
-      </${tag}>`
-    })
+  $('#hobbies').innerHTML = hobbies
+    .map((h) => `<article class="hobby reveal" style="--c:${h.color}">${icons[h.icon]}<span class="tag">${h.k}</span><h3>${h.title}</h3><p>${h.line}</p></article>`)
     .join('')
-
-  // experience
-  $('#xp').innerHTML = xp
-    .map(
-      (x) => `<article class="xp__item reveal">
-      <div class="xp__when mono"><span class="${x.now ? 'now' : ''}">${x.when}</span>${x.now ? '<span>● current</span>' : ''}</div>
-      <div>
-        <h3 class="xp__role">${x.role}</h3>
-        <p class="xp__org">${x.org} · ${x.where}</p>
-        ${x.points.length ? `<ul class="xp__points">${x.points.map((p) => D(p, 'li')).join('')}</ul>` : ''}
-      </div>
-    </article>`,
-    )
-    .join('')
-
-  $('#marquees').innerHTML = toolRows
-    .map((row, i) => {
-      const items = row.map((t) => `<span class="tool">${t}</span>`).join('')
-      return `<div class="marquee ${i % 2 ? 'marquee--rev' : ''}" style="--dur:${55 + i * 12}s"><div class="marquee__track">${items}${items}</div></div>`
-    })
-    .join('')
-
-  $('#edu').innerHTML = education
-    .map(
-      (e) => `<article class="edu__card reveal">
-      <span class="mono" style="color:var(--c2)">${e.when}</span>
-      <h3>${e.school}</h3>
-      <p class="sub">${e.degree}</p>
-      <div class="courses">${e.courses.map(([c, s]) => `<span class="course">${c}<small>${s}</small></span>`).join('')}</div>
-    </article>`,
-    )
-    .join('')
-
-  $('#aboutText').innerHTML =
-    about.map((p) => `<p class="reveal">${p}</p>`).join('') +
-    `<div class="facts reveal">${facts.map(([k, v]) => `<div class="fact"><span class="mono">${k}</span>${v}</div>`).join('')}</div>`
+  renderQuiz()
 
   $('#whyGrid').innerHTML = why
-    .map((w, i) => `<article class="why__item reveal"><span class="mono" style="color:var(--c2)">0${i + 1} · ${w.k}</span><h3>${w.h}</h3><p>${w.p}</p></article>`)
+    .map((w) => `<article class="why__item reveal"><span class="tag">${w.k}</span><h3>${w.h}</h3><p>${w.p}</p></article>`)
     .join('')
 
-  $('#contactLinks').innerHTML = [
-    ['Email', profile.email, `mailto:${profile.email}`],
-    ['LinkedIn', 'in/robincacarie', profile.linkedin],
-    ['GitHub', 'rcacarie-png', profile.github],
-  ]
-    .map(([k, v, u]) => `<a href="${u}" ${u.startsWith('http') ? 'target="_blank" rel="noopener"' : ''} data-cursor="hover"><span class="mono">${k}</span><span class="val">${v}</span></a>`)
+  $('#sidesList').innerHTML = more
+    .map((m) => {
+      const inner = `<b>${m.title}</b>${D(m.desc)}<em>${m.url ? '↗' : ''}</em>`
+      return m.url ? `<a class="side" href="${m.url}" target="_blank" rel="noopener">${inner}</a>` : `<div class="side">${inner}</div>`
+    })
     .join('')
+  $('#pantry').innerHTML = toolRows.flat().map((t) => `<span>${t}</span>`).join('')
+
+  ;($('#mailLink') as HTMLAnchorElement).href = `mailto:${profile.email}`
+  ;($('#liLink') as HTMLAnchorElement).href = profile.linkedin
+  ;($('#ghLink') as HTMLAnchorElement).href = profile.github
 }
 
-/* ------------------------------------------------------------------ case-study drawer */
+/* ------------------------------------------------------------------ quiz */
+let qi = 0
+const answers: boolean[] = []
+function renderQuiz() {
+  const box = $('#quiz')
+  const bars = quiz.map((_, i) => `<i class="${answers[i] === undefined ? '' : answers[i] ? 'ok' : 'ko'}"></i>`).join('')
+  const head = `<div class="quiz__head"><h3 class="quiz__title">Questions pour un FDE</h3><div class="quiz__score">${bars}</div></div>`
+  if (qi >= quiz.length) {
+    const score = answers.filter(Boolean).length
+    const verdict = score === 4 ? 'Top ! You are a champion.' : score >= 2 ? 'Not bad. You were paying attention.' : 'Scroll back up, it’s all in there.'
+    box.innerHTML = `${head}<p class="quiz__q">${score}/4. ${verdict}</p>
+      <div class="quiz__next"><a class="pill pill--big" href="#contact">Claim your prize: a call with me →</a> <button class="pill pill--big" id="quizAgain" type="button">Play again</button></div>`
+    $('#quizAgain').addEventListener('click', () => {
+      qi = 0
+      answers.length = 0
+      renderQuiz()
+    })
+    return
+  }
+  const q = quiz[qi]
+  box.innerHTML = `${head}<p class="quiz__q">${qi + 1}. ${q.q}</p>
+    <div class="quiz__opts">${q.options.map((o, i) => `<button type="button" data-i="${i}"><b>${'ABCD'[i]}</b>${o}</button>`).join('')}</div>
+    <p class="quiz__fact" id="quizFact"></p>`
+  $$('.quiz__opts button').forEach((b) =>
+    b.addEventListener('click', () => {
+      const i = Number(b.dataset.i)
+      const ok = i === q.a
+      answers[qi] = ok
+      $$<HTMLButtonElement>('.quiz__opts button').forEach((x) => (x.disabled = true))
+      b.classList.add(ok ? 'right' : 'wrong')
+      if (!ok) $$('.quiz__opts button')[q.a].classList.add('right')
+      $('#quizFact').textContent = (ok ? 'Top ! ' : 'Not quite. ') + q.fact
+      if (!reduced) gsap.fromTo(b, { scale: 0.96 }, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.4)' })
+      setTimeout(() => {
+        qi++
+        renderQuiz()
+      }, 1700)
+    }),
+  )
+}
+
+/* ------------------------------------------------------------------ mode */
+function setMode(m: Mode) {
+  if (m === mode) return
+  mode = m
+  root.dataset.mode = m
+  localStorage.setItem('rc-mode', m)
+  $$('[data-set-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setMode === m)))
+  const els = $$('.dl')
+  const vis = els.filter((el) => {
+    const r = el.getBoundingClientRect()
+    return r.bottom > -40 && r.top < innerHeight + 40
+  })
+  els.filter((el) => !vis.includes(el)).forEach((el) => (el.innerHTML = el.dataset[m]!))
+  gsap.timeline()
+    .to(vis, { opacity: 0, y: 8, duration: 0.2, ease: 'power2.in' })
+    .add(() => vis.forEach((el) => (el.innerHTML = el.dataset[m]!)))
+    .to(vis, { opacity: 1, y: 0, duration: 0.45, stagger: 0.02, ease: 'power3.out' })
+  $$('.intro__text .w').forEach((w) => w.classList.add('on'))
+  toast(m === 'exec' ? 'Dining room view: outcomes, money, decisions.' : 'Kitchen view: systems, evals, trade-offs.')
+  ScrollTrigger.refresh()
+}
+let tt = 0
+function toast(msg: string) {
+  const t = $('#toast')
+  t.textContent = msg
+  t.classList.add('show')
+  clearTimeout(tt)
+  tt = window.setTimeout(() => t.classList.remove('show'), 2400)
+}
+
+/* ------------------------------------------------------------------ case study drawer */
 function caseHTML(p: Project) {
+  const t = tile[p.id]
   return `
-    <div class="cs" style="--accent:${p.accent}">
-      <div class="cs__meta mono"><span class="idx">${p.index}</span><span>${p.context}</span><span>${p.year}</span></div>
-      <h2 class="cs__title" id="drawerTitle">${p.title}</h2>
-      <p class="cs__tag">${p.tagline}</p>
-      <div class="cs__gallery ${p.phone ? 'cs__gallery--phone' : ''}">${p.stills.map((s) => `<img src="${s}" alt="${p.title} slide" loading="lazy" />`).join('')}</div>
+    <div class="cs">
+      <div class="cs__hero" style="--bg:${t.bg};--ink-t:${t.ink}">
+        <div class="cs__meta">${p.context} · ${p.year} · ${p.team}</div>
+        <h2 class="cs__title" id="drawerTitle">${p.title}</h2>
+        <p class="cs__tag">${p.tagline}</p>
+      </div>
+      <div class="cs__gallery ${p.phone ? 'cs__gallery--phone' : ''}">${p.stills.map((s) => `<img src="${s}" alt="${p.title}" loading="lazy" />`).join('')}</div>
       <div class="cs__grid">
         <div>
-          <span class="mono cs__h">The story</span>
+          <span class="tag cs__h">The story</span>
           ${D(p.body, 'p', 'cs__body')}
           <ul class="cs__bullets">${p.bullets.map((b) => D(b, 'li')).join('')}</ul>
         </div>
         <div>
-          <span class="mono cs__h">Architecture</span>
-          <div class="flow">${p.flow
-            .map((n, i) => `<div class="flow__node" style="--d:${(i * 0.35).toFixed(2)}s"><div class="flow__dot">${String(i + 1).padStart(2, '0')}</div><div class="flow__txt"><b>${n.t}</b><span>${n.d}</span></div></div>`)
-            .join('')}</div>
-          <span class="mono cs__h">Team</span>
-          <p class="cs__small">${p.team} · ${p.role}</p>
-          <span class="mono cs__h">Stack</span>
-          <div class="chips">${p.stack.map((s) => `<span class="chip">${s}</span>`).join('')}</div>
-          ${p.links.length ? `<div class="links" style="margin-top:22px">${p.links.map((l) => `<a class="link-arrow" href="${l.url}" target="_blank" rel="noopener">${l.label} ${arrow}</a>`).join('')}</div>` : ''}
+          <span class="tag cs__h">How it works</span>
+          <ol class="cs__steps">${p.flow.map((n) => `<li><div><b>${n.t}</b><span>${n.d}</span></div></li>`).join('')}</ol>
+          <span class="tag cs__h">My part</span>
+          <p class="cs__small">${p.role}</p>
+          <span class="tag cs__h">Stack</span>
+          <div class="chips">${p.stack.map((s) => `<span>${s}</span>`).join('')}</div>
+          ${p.links.length ? `<div class="cs__links">${p.links.map((l) => `<a class="pill pill--dark" href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join(' ')}</div>` : ''}
         </div>
       </div>
     </div>`
@@ -203,7 +242,7 @@ function openCase(id: string) {
   lenis?.stop()
   const panel = d.querySelector('.drawer__panel') as HTMLElement
   panel.scrollTop = 0
-  if (!reduced) gsap.from(panel.querySelectorAll('.cs > *'), { opacity: 0, y: 24, duration: 0.7, stagger: 0.05, ease: 'power3.out', delay: 0.15 })
+  if (!reduced) gsap.from(panel.querySelectorAll('.cs > *'), { opacity: 0, y: 24, duration: 0.7, stagger: 0.06, ease: 'power3.out', delay: 0.2 })
   ;(d.querySelector('.drawer__close') as HTMLElement).focus()
   history.replaceState(null, '', `#case-${id}`)
 }
@@ -216,19 +255,126 @@ function closeCase() {
   lastFocus?.focus()
   history.replaceState(null, '', location.pathname + location.search)
 }
-function initDrawer() {
+
+/* ------------------------------------------------------------------ scroll + animations */
+let lenis: Lenis | null = null
+function initScroll() {
+  if (!reduced) {
+    lenis = new Lenis({ duration: 1.1 })
+    lenis.on('scroll', ScrollTrigger.update)
+    gsap.ticker.add((t) => lenis!.raf(t * 1000))
+    gsap.ticker.lagSmoothing(0)
+  }
   document.addEventListener('click', (e) => {
-    const t = e.target as HTMLElement
-    const o = t.closest('[data-open]') as HTMLElement | null
-    if (o) return openCase(o.dataset.open!)
-    if (t.closest('[data-close]')) closeCase()
+    const a = (e.target as HTMLElement).closest('a[href^="#"]') as HTMLAnchorElement | null
+    if (!a) return
+    const id = a.getAttribute('href')!
+    const el = id === '#top' ? document.body : (document.querySelector(id) as HTMLElement | null)
+    if (!el) return
+    e.preventDefault()
+    closeCase()
+    if (lenis) lenis.scrollTo(el, { duration: 1.5 })
+    else el.scrollIntoView()
   })
-  addEventListener('keydown', (e) => e.key === 'Escape' && closeCase())
-  const m = location.hash.match(/^#case-(\w+)/)
-  if (m) setTimeout(() => openCase(m[1]), 600)
 }
 
-/* ------------------------------------------------------------------ accordion */
+let lifted = false
+function initAnimations(cl: Awaited<ReturnType<typeof initCloche>> | null) {
+  ScrollTrigger.create({
+    trigger: '#hero',
+    start: 'top top',
+    end: 'bottom top',
+    onUpdate: (st) => {
+      cl?.setScroll(st.progress * 2.2)
+      $('#bubble').classList.toggle('gone', st.progress > 0.04 || lifted)
+    },
+  })
+  if (!reduced) gsap.to('.hero .wordmark', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } })
+
+  const bar = $('#bar')
+  let last = 0
+  ScrollTrigger.create({
+    start: 0,
+    end: 'max',
+    onUpdate: (st) => {
+      const y = st.scroll()
+      bar.classList.toggle('hide', y > last && y > innerHeight * 0.6)
+      last = y
+    },
+  })
+
+  if (reduced) {
+    $$('.intro__text .w').forEach((w) => w.classList.add('on'))
+    return
+  }
+
+  const words = () => $$('.intro__text .w')
+  ScrollTrigger.create({
+    trigger: '.intro__text',
+    start: 'top 80%',
+    end: 'bottom 45%',
+    scrub: true,
+    onUpdate: (st) => {
+      const ws = words()
+      const n = Math.round(st.progress * ws.length)
+      ws.forEach((w, i) => w.classList.toggle('on', i < n))
+    },
+  })
+
+  $$('.band__title').forEach((t) =>
+    gsap.from(t, { yPercent: 60, opacity: 0, duration: 1.1, ease: 'power4.out', scrollTrigger: { trigger: t, start: 'top 92%' } }),
+  )
+  $$('.big').forEach((t) => gsap.from(t, { y: 60, opacity: 0, duration: 1.1, ease: 'power4.out', scrollTrigger: { trigger: t, start: 'top 90%' } }))
+
+  $$('.tile').forEach((t) => {
+    gsap.fromTo(t.querySelector('.tile__screen'), { yPercent: 12 }, { yPercent: -8, ease: 'none', scrollTrigger: { trigger: t, start: 'top bottom', end: 'bottom top', scrub: true } })
+  })
+
+  ScrollTrigger.batch('.reveal', {
+    start: 'top 92%',
+    onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 0.9, stagger: 0.07, ease: 'power3.out', overwrite: true }),
+  })
+
+  gsap.matchMedia().add('(min-width: 761px)', () => {
+    const track = $('#serviceTrack')
+    const dist = () => Math.max(0, track.scrollWidth - innerWidth)
+    const tw = gsap.to(track, {
+      x: () => -dist(),
+      ease: 'none',
+      scrollTrigger: { trigger: '#service', start: 'top top', end: () => `+=${dist() + innerHeight * 0.3}`, pin: '#servicePin', scrub: 0.6, invalidateOnRefresh: true },
+    })
+    return () => tw.kill()
+  })
+}
+
+/* ------------------------------------------------------------------ media, accordion, misc */
+function initMedia() {
+  const io = new IntersectionObserver(
+    (ens) =>
+      ens.forEach((en) => {
+        const v = en.target as HTMLVideoElement
+        if (en.isIntersecting) {
+          if (!v.src) v.src = v.dataset.src!
+          if (!reduced) v.play().catch(() => {})
+        } else v.pause()
+      }),
+    { rootMargin: '200px 0px', threshold: 0.1 },
+  )
+  $$<HTMLVideoElement>('.tile video').forEach((v) => io.observe(v))
+  $$('.ph').forEach((scr) => {
+    const imgs = Array.from(scr.querySelectorAll('img'))
+    let k = 0
+    setInterval(() => {
+      if (reduced || document.hidden) return
+      const r = scr.getBoundingClientRect()
+      if (r.bottom < 0 || r.top > innerHeight) return
+      imgs[k].classList.remove('on')
+      k = (k + 1) % imgs.length
+      imgs[k].classList.add('on')
+    }, 2400)
+  })
+}
+
 function initAccordion() {
   $$('.acc__head').forEach((h) =>
     h.addEventListener('click', () => {
@@ -242,387 +388,75 @@ function initAccordion() {
   )
 }
 
-/* ------------------------------------------------------------------ media: lazy video + phone carousel */
-function initMedia() {
-  const vids = $$<HTMLVideoElement>('.sc__video')
-  const io = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((en) => {
-        const v = en.target as HTMLVideoElement
-        if (en.isIntersecting) {
-          if (!v.src) v.src = v.dataset.src!
-          if (!reduced) v.play().catch(() => {})
-        } else v.pause()
-      }),
-    { rootMargin: '200px 0px', threshold: 0.15 },
-  )
-  vids.forEach((v) => io.observe(v))
-
-  $$('.phone__screen').forEach((scr) => {
-    const imgs = Array.from(scr.querySelectorAll('img'))
-    let k = 0
-    setInterval(() => {
-      if (reduced || document.hidden) return
-      const r = scr.getBoundingClientRect()
-      if (r.bottom < 0 || r.top > innerHeight) return
-      imgs[k].classList.remove('on')
-      k = (k + 1) % imgs.length
-      imgs[k].classList.add('on')
-    }, 2600)
-  })
+function splitIntro() {
+  const el = $('.intro__text')
+  const split = (s: string) => s.split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(' ')
+  el.dataset.eng = split(el.dataset.eng!)
+  el.dataset.exec = split(el.dataset.exec!)
+  el.innerHTML = el.dataset[mode]!
 }
 
-function fmt(s: Stat, v: number) {
-  const n = s.decimals ? v.toFixed(s.decimals) : Math.round(v).toLocaleString('en-US')
-  return `${s.prefix ?? ''}${n}${s.suffix ? `<sup>${s.suffix}</sup>` : ''}`
-}
-function renderStats(animate = false) {
-  const list = stats[mode]
-  $('#statsGrid').innerHTML = list
-    .map((s, i) => `<div class="stat"><div class="stat__num" data-i="${i}">${fmt(s, animate || !reduced ? 0 : s.value)}</div><div class="stat__label">${s.label}</div></div>`)
-    .join('')
-  if (animate) countStats()
-}
-function countStats() {
-  const list = stats[mode]
-  $$('.stat__num').forEach((el) => {
-    const s = list[Number(el.dataset.i)]
-    const o = { v: 0 }
-    gsap.to(o, { v: s.value, duration: reduced ? 0 : 1.8, ease: 'power3.out', onUpdate: () => (el.innerHTML = fmt(s, o.v)) })
-  })
-}
-
-/* ------------------------------------------------------------------ mode */
-function setMode(m: Mode, fromUser = true) {
-  if (m === mode) return
-  mode = m
-  root.dataset.mode = m
-  localStorage.setItem('rc-mode', m)
-  $$('[data-set-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.setMode === m)))
-  const els = $$('.dl')
-  const visible = els.filter((el) => {
-    const r = el.getBoundingClientRect()
-    return r.bottom > -50 && r.top < innerHeight + 50
-  })
-  const hidden = els.filter((el) => !visible.includes(el))
-  hidden.forEach((el) => (el.innerHTML = el.dataset[m]!))
-  gsap.timeline()
-    .to(visible, { opacity: 0, y: 6, filter: 'blur(6px)', duration: 0.22, stagger: 0.015, ease: 'power2.in' })
-    .add(() => visible.forEach((el) => (el.innerHTML = el.dataset[m]!)))
-    .to(visible, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.45, stagger: 0.02, ease: 'power3.out' })
-    .fromTo(visible, { color: '#ffb84d' }, { color: '', duration: 1.4, ease: 'power2.out', clearProps: 'color' }, '<')
-  renderStats(true)
-  if (fromUser) {
-    sweep()
-    toast(m === 'exec' ? 'Executive mode: outcomes, money, decisions.' : 'Engineer mode: systems, evals, trade-offs.')
-  }
-  ScrollTrigger.refresh()
-}
-function sweep() {
-  if (reduced) return
-  const s = document.createElement('div')
-  s.className = 'mode-sweep'
-  document.body.appendChild(s)
-  gsap.fromTo(s, { yPercent: -100 }, { yPercent: 100, duration: 0.9, ease: 'power3.inOut', onComplete: () => s.remove() })
-}
-let toastT = 0
-function toast(msg: string) {
-  const t = $('#toast')
-  t.textContent = msg
-  t.classList.add('show')
-  clearTimeout(toastT)
-  toastT = window.setTimeout(() => t.classList.remove('show'), 2400)
-}
-
-/* ------------------------------------------------------------------ scroll */
-let lenis: Lenis | null = null
-function initScroll() {
-  if (!reduced) {
-    lenis = new Lenis({ duration: 1.15, smoothWheel: true })
-    lenis.on('scroll', ScrollTrigger.update)
-    gsap.ticker.add((t) => lenis!.raf(t * 1000))
-    gsap.ticker.lagSmoothing(0)
-  }
-  $$<HTMLAnchorElement>('a[href^="#"]').forEach((a) =>
-    a.addEventListener('click', (e) => {
-      const id = a.getAttribute('href')!
-      const el = id === '#top' ? document.body : $(id)
-      if (!el) return
-      e.preventDefault()
-      if (lenis) lenis.scrollTo(el as HTMLElement, { offset: 0, duration: 1.6 })
-      else el.scrollIntoView()
-    }),
-  )
-}
-export function scrollToId(id: string) {
-  const el = $(id)
-  if (!el) return
-  if (lenis) lenis.scrollTo(el, { duration: 1.6 })
-  else el.scrollIntoView()
-}
-
-function initAnimations(hero: Awaited<ReturnType<typeof initHero>> | null) {
-  // hero scatter on scroll
-  ScrollTrigger.create({
-    trigger: '#hero',
-    start: 'top top',
-    end: 'bottom top',
-    onUpdate: (st) => hero?.setScroll(st.progress * 1.2),
-  })
-  gsap.to('.hero__bottom, .hero__top', {
-    opacity: 0,
-    y: -40,
-    ease: 'none',
-    scrollTrigger: { trigger: '#hero', start: 'top top', end: '60% top', scrub: true },
-  })
-
-  // nav hide/show
-  const nav = $('#nav')
-  let last = 0
-  ScrollTrigger.create({
-    start: 0,
-    end: 'max',
-    onUpdate: (st) => {
-      const y = st.scroll()
-      nav.classList.toggle('is-solid', y > 40)
-      nav.classList.toggle('is-hidden', y > last && y > innerHeight * 0.8)
-      last = y
-    },
-  })
-
-  if (reduced) {
-    countStats()
-    $$('.manifesto__text .word').forEach((w) => w.classList.add('on'))
-    return
-  }
-
-  // section titles: line masks
-  $$('.h2, .contact__big').forEach((h) => {
-    gsap.from(h.querySelectorAll('.line-mask > span'), {
-      yPercent: 110,
-      duration: 1.1,
-      ease: 'power4.out',
-      stagger: 0.08,
-      scrollTrigger: { trigger: h, start: 'top 85%' },
-    })
-  })
-
-  // generic reveals
-  ScrollTrigger.batch('.reveal', {
-    start: 'top 88%',
-    onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', stagger: 0.08, overwrite: true }),
-  })
-
-  // manifesto words light up with scroll
-  const words = $$('.manifesto__text .word')
-  ScrollTrigger.create({
-    trigger: '#manifestoText',
-    start: 'top 78%',
-    end: 'bottom 45%',
-    scrub: true,
-    onUpdate: (st) => {
-      const n = Math.round(st.progress * words.length)
-      words.forEach((w, i) => w.classList.toggle('on', i < n))
-    },
-  })
-
-  // stats count
-  ScrollTrigger.create({ trigger: '#statsGrid', start: 'top 85%', once: true, onEnter: countStats })
-
-  // showcases: the frame opens up and the footage settles as it scrolls in
-  $$('.sc').forEach((sc) => {
-    const frame = sc.querySelector('.sc__frame') as HTMLElement
-    const inner = sc.querySelector('.sc__video, .phone, .sc__phonebg') as HTMLElement
-    gsap.fromTo(
-      frame,
-      { clipPath: 'inset(14% 10% 14% 10% round 36px)' },
-      { clipPath: 'inset(0% 0% 0% 0% round 28px)', ease: 'none', scrollTrigger: { trigger: sc, start: 'top 95%', end: 'top 30%', scrub: true } },
-    )
-    if (inner) gsap.fromTo(inner, { scale: 1.22 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: sc, start: 'top 95%', end: 'bottom 40%', scrub: true } })
-    gsap.from(sc.querySelectorAll('.sc__info > *'), {
-      opacity: 0,
-      y: 40,
-      duration: 1,
-      stagger: 0.07,
-      ease: 'power3.out',
-      scrollTrigger: { trigger: sc, start: 'top 65%' },
-    })
-  })
-
-  // method: horizontal scroll
-  const mm = gsap.matchMedia()
-  mm.add('(min-width: 761px)', () => {
-    const track = $('#methodTrack')
-    const dist = () => Math.max(0, track.scrollWidth - innerWidth + parseFloat(getComputedStyle($('#methodPin')).paddingLeft) * 2)
-    const tw = gsap.to(track, {
-      x: () => -dist(),
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '#method',
-        start: 'top top',
-        end: () => `+=${dist() + innerHeight * 0.4}`,
-        pin: '#methodPin',
-        scrub: 0.6,
-        invalidateOnRefresh: true,
-        onUpdate: (st) => gsap.set('#methodBar', { scaleX: st.progress }),
-      },
-    })
-    return () => tw.kill()
-  })
-
-  // portrait parallax
-  gsap.fromTo('#portraitImg', { yPercent: -8 }, { yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.portrait', scrub: true } })
-
-  // contact big text drift
-  gsap.from('.contact__big', { xPercent: -4, ease: 'none', scrollTrigger: { trigger: '#contact', start: 'top bottom', end: 'top top', scrub: true } })
-}
-
-/* ------------------------------------------------------------------ cursor & magnetic */
-function initCursor() {
-  if (isTouch || reduced) return
-  const c = $('#cursor')
-  const dot = c.querySelector('.cursor__dot') as HTMLElement
-  const ring = c.querySelector('.cursor__ring') as HTMLElement
-  const label = $('#cursorLabel')
-  const p = { x: innerWidth / 2, y: innerHeight / 2 }
-  const r = { ...p }
-  addEventListener('pointermove', (e) => {
-    p.x = e.clientX
-    p.y = e.clientY
-    dot.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%,-50%)`
-  })
-  gsap.ticker.add(() => {
-    r.x += (p.x - r.x) * 0.16
-    r.y += (p.y - r.y) * 0.16
-    ring.style.transform = `translate(${r.x}px, ${r.y}px) translate(-50%,-50%)`
-  })
-  document.addEventListener('pointerover', (e) => {
-    const t = (e.target as HTMLElement).closest('[data-cursor], a, button') as HTMLElement | null
-    c.classList.remove('is-hover', 'is-label')
-    if (!t) return
-    if (t.dataset.cursor === 'label') {
-      label.textContent = t.dataset.cursorLabel || 'View'
-      c.classList.add('is-label')
-    } else c.classList.add('is-hover')
-  })
-  $$('[data-magnetic]').forEach((b) => {
-    b.addEventListener('pointermove', (e) => {
-      const rr = b.getBoundingClientRect()
-      gsap.to(b, { x: (e.clientX - rr.left - rr.width / 2) * 0.35, y: (e.clientY - rr.top - rr.height / 2) * 0.35, duration: 0.5, ease: 'power3.out' })
-    })
-    b.addEventListener('pointerleave', () => gsap.to(b, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.4)' }))
-  })
-}
-
-/* ------------------------------------------------------------------ misc */
-function splitManifesto() {
-  const el = $('#manifestoText')
-  const hl = new Set(['demo', 'business.', 'work.'])
-  el.innerHTML = el.textContent!.trim().split(/\s+/).map((w) => `<span class="word${hl.has(w) ? ' hl' : ''}">${w}</span>`).join(' ')
-}
 function clock() {
   const el = $('#clock')
-  const f = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })
-  const tick = () => (el.textContent = `Paris · ${f.format(new Date())}`)
+  const f = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })
+  const tick = () => (el.textContent = f.format(new Date()).replace(',', ''))
   tick()
-  setInterval(tick, 20_000)
-}
-async function copyEmail() {
-  try {
-    await navigator.clipboard.writeText(profile.email)
-    toast(`Copied: ${profile.email}`)
-  } catch {
-    location.href = `mailto:${profile.email}`
-  }
+  setInterval(tick, 20000)
 }
 
-async function preload(heroReady: Promise<unknown>) {
-  const log = $('#loaderLog')
-  const count = $('#loaderCount')
-  const bar = $('#loaderBar')
-  const lines = [
-    ['scoping engagement', 'ok'],
-    ['loading mistral-small · mistral-embed', 'ok'],
-    ['building retrieval index', 'ok'],
-    ['running golden set (29/29)', 'pass'],
-    ['checking injection guardrails', '0/15'],
-    ['computing ROI · demonstrated vs potential', 'ok'],
-    ['deploying to production', 'live'],
-  ]
-  if (reduced) {
-    await heroReady
-    $('#loader').remove()
-    document.body.classList.remove('is-loading')
-    return
-  }
-  const o = { v: 0 }
-  const dur = 2.0
-  let shown = 0
-  const tl = gsap.to(o, {
-    v: 100,
-    duration: dur,
-    ease: 'power2.inOut',
-    onUpdate: () => {
-      count.textContent = String(Math.round(o.v)).padStart(3, '0')
-      bar.style.transform = `scaleX(${o.v / 100})`
-      const target = Math.floor((o.v / 100) * lines.length)
-      while (shown < target) {
-        const [a, b] = lines[shown++]
-        log.insertAdjacentHTML('beforeend', `<div>› ${a} <span class="ok">${b}</span></div>`)
-      }
-    },
-  })
-  const timeout = (ms: number) => new Promise((r) => setTimeout(r, ms))
-  await Promise.race([Promise.all([tl.then(), heroReady]), timeout(5000)])
-  await Promise.race([gsap.to('#loader', { yPercent: -100, duration: 1, ease: 'power4.inOut' }).then(), timeout(1500)])
-  $('#loader')?.remove()
-  document.body.classList.remove('is-loading')
-}
-
-function introHero() {
-  if (reduced) return
-  gsap.from('.h-line', { yPercent: 110, duration: 1.2, ease: 'power4.out', stagger: 0.1, delay: 0.2 })
-  gsap.from('.h-in', { opacity: 0, y: 12, duration: 1, ease: 'power3.out', stagger: 0.06, delay: 0.5 })
-}
-
-/* ------------------------------------------------------------------ boot */
 async function boot() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
   scrollTo(0, 0)
   render()
-  splitManifesto()
+  splitIntro()
   $$('[data-set-mode]').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.setMode === mode))
     b.addEventListener('click', () => setMode(b.dataset.setMode as Mode))
   })
-  $('#copyEmail').addEventListener('click', copyEmail)
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement
+    const o = t.closest('[data-open]') as HTMLElement | null
+    if (o) return openCase(o.dataset.open!)
+    if (t.closest('[data-close]')) closeCase()
+  })
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeCase()
+    const t = e.target as HTMLElement
+    if ((e.key === 'Enter' || e.key === ' ') && t.dataset?.open) {
+      e.preventDefault()
+      openCase(t.dataset.open)
+    }
+  })
+  $('#copyEmail').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      toast(`Copied: ${profile.email}`)
+    } catch {
+      location.href = `mailto:${profile.email}`
+    }
+  })
   clock()
   initScroll()
-  initCursor()
-  initDrawer()
   initAccordion()
   initMedia()
 
-  const heroReady = initHero($('#heroCanvas') as HTMLCanvasElement, { reducedMotion: reduced }).catch((e) => {
+  const cl = await initCloche($('#cloche') as HTMLCanvasElement, { reducedMotion: reduced }).catch((e) => {
     console.warn('WebGL unavailable', e)
     return null
   })
-
-  lenis?.stop()
-  await preload(heroReady)
-  const hero = await heroReady
-  lenis?.start()
-  hero?.assemble()
-  introHero()
-  initAnimations(hero)
-
-  initTerminal({
-    getMode: () => mode,
-    setMode: (m) => setMode(m),
-    scrollTo: scrollToId,
-    copyEmail,
-    lenis: () => lenis,
+  cl?.onLift((l) => {
+    lifted = l
+    $('#bubble').classList.toggle('gone', l)
+    toast(l ? 'Bon appétit. Today’s menu is just below.' : 'Covered again.')
   })
+  if (!reduced) {
+    gsap.from('.hero .wordmark', { yPercent: 30, opacity: 0, duration: 1.4, ease: 'power4.out' })
+    gsap.from('#cloche', { opacity: 0, y: 40, duration: 1.4, ease: 'power3.out', delay: 0.2 })
+    gsap.from('.bubble, .hero__foot > *, .bar', { opacity: 0, y: 14, duration: 1, stagger: 0.08, ease: 'power3.out', delay: 0.6 })
+  }
+  initAnimations(cl)
+  const m = location.hash.match(/^#case-(\w+)/)
+  if (m) setTimeout(() => openCase(m[1]), 500)
   addEventListener('load', () => ScrollTrigger.refresh())
 }
 boot()

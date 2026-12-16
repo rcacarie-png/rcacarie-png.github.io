@@ -4,201 +4,127 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Robin Cacarié · Forward Deployed AI Engineer</title>
-    <meta name="description" content="Robin Cacarié builds AI agents, RAG systems and data platforms, and puts them in production inside real companies. Forward Deployed AI Engineer, Paris." />
-    <meta name="theme-color" content="#0b0a09" />
-    <meta property="og:title" content="Robin Cacarié · Forward Deployed AI Engineer" />
-    <meta property="og:description" content="I build AI systems with engineers and explain them to the board. Agents, RAG, evaluation, data platforms, and the ROI that gets them adopted." />
+    <meta name="description" content="Robin Cacarié, Forward Deployed AI Engineer in Paris. Front of house for AI: agents, RAG, evals and data platforms, shipped inside real companies." />
+    <meta name="theme-color" content="#f1eee6" />
+    <meta property="og:title" content="Robin Cacarié · Front of house for AI" />
+    <meta property="og:description" content="Forward Deployed AI Engineer. I listen to the guest, talk to the kitchen, and make sure the dish lands." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://rcacarie-png.github.io/" />
     <meta property="og:image" content="https://rcacarie-png.github.io/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   </head>
-  <body class="is-loading">
-    <div class="loader" id="loader" aria-hidden="true">
-      <div class="loader__log" id="loaderLog"></div>
-      <div class="loader__bottom">
-        <span class="mono">robin-cacarie / portfolio · deploy</span>
-        <span class="loader__count" id="loaderCount">000</span>
-      </div>
-      <i class="loader__bar" id="loaderBar"></i>
-    </div>
-
-    <div class="cursor" id="cursor" aria-hidden="true">
-      <div class="cursor__ring"><span class="cursor__label" id="cursorLabel">View</span></div>
-      <div class="cursor__dot"></div>
-    </div>
-    <div class="grain" aria-hidden="true"></div>
-
-    <header class="nav" id="nav">
-      <a href="#top" class="nav__logo" data-cursor="hover" aria-label="Back to top"><i></i>RC</a>
-      <nav class="nav__links" aria-label="Sections">
-        <a href="#work">Work</a>
-        <a href="#field">Field</a>
-        <a href="#method">Method</a>
-        <a href="#experience">Experience</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
+  <body>
+    <header class="bar" id="bar">
+      <nav class="pillset" aria-label="Sections">
+        <a href="#top" class="logo">robin<span>.c</span></a>
+        <a href="#menu" class="hide-sm"><i>1</i>Menu</a>
+        <a href="#service" class="hide-sm"><i>2</i>Service</a>
+        <a href="#field" class="hide-sm"><i>3</i>Field</a>
+        <a href="#off" class="hide-sm"><i>4</i>Off service</a>
       </nav>
-      <div class="nav__right">
-        <div class="aud" role="group" aria-label="Choose how the site talks to you">
-          <span class="aud__label">Read as</span>
-          <div class="aud__switch">
-            <i class="aud__pill"></i>
-            <button type="button" data-set-mode="eng" aria-pressed="true">Engineer</button>
-            <button type="button" data-set-mode="exec" aria-pressed="false">Executive</button>
-          </div>
+      <div class="bar__right">
+        <div class="pill aud" role="group" aria-label="Who is reading?">
+          <button type="button" data-set-mode="eng" aria-pressed="true">Engineers</button>
+          <button type="button" data-set-mode="exec" aria-pressed="false">Execs</button>
         </div>
-        <button class="kbd kbd--cmd" id="openTerm" type="button" data-cursor="hover" aria-label="Open terminal">⌘K</button>
+        <span class="pill hide-md" id="clock">Paris</span>
+        <span class="pill status hide-md"><b></b>Open to FDE roles</span>
+        <a class="pill pill--dark hide-sm" href="#contact">Contact</a>
       </div>
     </header>
 
     <main id="top">
-      <!-- HERO -->
       <section class="hero" id="hero">
-        <div class="hero__glow"></div>
-        <canvas id="heroCanvas" aria-hidden="true"></canvas>
-        <h1 class="sr-only">Robin Cacarié, Forward Deployed AI Engineer</h1>
-        <div class="hero__top mono">
-          <span class="h-in">Forward Deployed AI Engineer</span>
-          <span class="h-in" id="clock">Paris</span>
-        </div>
-        <div class="hero__bottom">
-          <p class="hero__title">
-            <span class="line-mask"><span class="h-line">I build AI systems</span></span>
-            <span class="line-mask"><span class="h-line">with <em class="grad-text">engineers</em>, and explain</span></span>
-            <span class="line-mask"><span class="h-line">them to the <em class="grad-text">board.</em></span></span>
-          </p>
-          <div class="hero__side">
-            <span class="status mono h-in">Deploying agents at Idoption</span>
-            <p class="h-in" data-dual="hero"></p>
-            <span class="scroll-cue mono h-in"><span></span>Scroll, the wind does the rest</span>
+        <div class="hero__frame">
+          <h1 class="wordmark" aria-label="Robin Cacarié"><span class="wm-line">robin</span></h1>
+          <canvas id="cloche" aria-hidden="true"></canvas>
+          <div class="bubble" id="bubble">Bonjour&nbsp;! Lift me.</div>
+          <div class="hero__foot">
+            <p class="hero__who"><b>Robin Cacarié</b><br />Forward Deployed AI Engineer, Paris</p>
+            <p class="hero__claim">Front of house<br />for AI.</p>
+            <p class="hero__scroll">Scroll to serve ↓</p>
           </div>
         </div>
       </section>
 
-      <!-- MANIFESTO -->
-      <section class="section manifesto" id="manifesto">
-        <p class="manifesto__text" id="manifestoText">
-          Most AI projects don't die on the model. They die between the demo and the business. That's where I work.
-        </p>
-        <div class="duo">
-          <div class="duo__col reveal">
-            <span class="mono">To engineers</span>
-            <h3>“Here's the eval set, the traces, and the p95.”</h3>
-          </div>
-          <div class="duo__col reveal">
-            <span class="mono">To executives</span>
-            <h3>“Here's what it saves, and how we'll know.”</h3>
-          </div>
+      <section class="intro wrap" id="intro">
+        <div class="intro__row">
+          <p class="intro__text" data-dual="intro"></p>
+          <figure class="polaroid">
+            <img src="robin.jpg" alt="Robin Cacarié" loading="lazy" />
+            <figcaption>Robin, Paris. From the restaurant floor to AI deployments.</figcaption>
+          </figure>
+        </div>
+        <div class="intro__duo">
+          <div><span class="tag">Kitchen talk</span><p>“Here's the eval set, the traces, and the p95.”</p></div>
+          <div><span class="tag">Dining room talk</span><p>“Here's what it saves, and how we'll know.”</p></div>
         </div>
       </section>
 
-      <!-- STATS -->
-      <section class="section stats-wrap" id="stats">
-        <div class="stats" id="statsGrid"></div>
+      <section class="menu" id="menu">
+        <div class="band band--sky"><h2 class="band__title">On the menu</h2></div>
+        <div class="tiles" id="tiles"></div>
       </section>
 
-      <!-- WORK -->
-      <section class="work" id="work">
-        <div class="section work__head">
-          <div class="eyebrow mono"><b>01</b> Selected work</div>
-          <div class="work__intro">
-            <h2 class="h2"><span class="line-mask"><span>Shipped,</span></span><span class="line-mask"><span><em>not</em> slideware.</span></span></h2>
-            <p data-dual="workIntro"></p>
+      <section class="service" id="service">
+        <div class="service__pin" id="servicePin">
+          <div class="service__head wrap">
+            <h2 class="big">The service.</h2>
+            <p>How I deploy AI, in six moves I learned on the floor.</p>
           </div>
-        </div>
-        <div id="showcases"></div>
-      </section>
-
-      <!-- FIELD -->
-      <section class="section" id="field">
-        <div class="eyebrow mono"><b>02</b> In the field · Idoption</div>
-        <div class="work__intro">
-          <h2 class="h2"><span class="line-mask"><span>Deployed at</span></span><span class="line-mask"><span><em>real</em> companies.</span></span></h2>
-          <p data-dual="fieldIntro"></p>
-        </div>
-        <div class="field2" id="fieldTop"></div>
-        <div class="acc" id="fieldList"></div>
-      </section>
-
-      <!-- METHOD -->
-      <section class="method" id="method">
-        <div class="method__pin" id="methodPin">
-          <div class="method__head">
-            <div>
-              <div class="eyebrow mono"><b>03</b> How I deploy</div>
-              <h2 class="h2"><span class="line-mask"><span>From irritant</span></span><span class="line-mask"><span>to <em>production.</em></span></span></h2>
-            </div>
-            <p>Six steps, each with a receipt from my own work.</p>
-          </div>
-          <div class="method__track" id="methodTrack"></div>
-          <div class="method__progress"><i id="methodBar"></i></div>
+          <div class="service__track" id="serviceTrack"></div>
         </div>
       </section>
 
-      <!-- EXPERIENCE -->
-      <section class="section" id="experience">
-        <div class="eyebrow mono"><b>04</b> Experience</div>
-        <h2 class="h2"><span class="line-mask"><span>Where I learned</span></span><span class="line-mask"><span>to <em>listen first.</em></span></span></h2>
-        <div class="xp" id="xp"></div>
-      </section>
-
-      <!-- TOOLBOX -->
-      <section class="section toolbox" id="toolbox">
-        <div class="eyebrow mono" style="padding: 0 var(--pad)"><b>05</b> Toolbox</div>
-        <div id="marquees"></div>
-      </section>
-
-      <!-- EDUCATION -->
-      <section class="section" id="education">
-        <div class="eyebrow mono"><b>06</b> Education</div>
-        <h2 class="h2"><span class="line-mask"><span>Trained in <em>both</em></span></span><span class="line-mask"><span>languages.</span></span></h2>
-        <div class="edu" id="edu"></div>
-      </section>
-
-      <!-- ABOUT -->
-      <section class="section" id="about">
-        <div class="eyebrow mono"><b>07</b> About</div>
-        <div class="about">
-          <div class="portrait" data-cursor="label" data-cursor-label="Hi!">
-            <img src="robin.jpg" alt="Portrait of Robin Cacarié" loading="lazy" id="portraitImg" />
-            <span class="portrait__tag mono">Robin Cacarié · Paris</span>
-          </div>
-          <div class="about__text" id="aboutText"></div>
+      <section class="field" id="field">
+        <div class="band band--butter"><h2 class="band__title">In service at Idoption</h2></div>
+        <div class="wrap">
+          <p class="lede" data-dual="fieldIntro"></p>
+          <div class="field__top" id="fieldTop"></div>
+          <div class="acc" id="fieldList"></div>
         </div>
       </section>
 
-      <!-- WHY MISTRAL -->
-      <section class="section" id="why">
-        <div class="eyebrow mono"><b>08</b> Why Mistral</div>
-        <h2 class="h2"><span class="line-mask"><span>Run AI on <em>their</em></span></span><span class="line-mask"><span>terms.</span></span></h2>
-        <div class="why" id="whyGrid"></div>
+      <section class="road wrap" id="road">
+        <h2 class="big">Before the code.</h2>
+        <ol class="road__list" id="roadList"></ol>
       </section>
 
-      <!-- MORE -->
-      <section class="section" id="more">
-        <div class="eyebrow mono"><b>09</b> The long tail</div>
-        <div class="list" id="list"></div>
+      <section class="off" id="off">
+        <div class="band band--sage"><h2 class="band__title">Off service</h2></div>
+        <div class="wrap">
+          <div class="hobbies" id="hobbies"></div>
+          <div class="quiz" id="quiz"></div>
+        </div>
       </section>
 
-      <!-- CONTACT -->
-      <section class="section contact" id="contact">
-        <div>
-          <div class="eyebrow mono"><b>10</b> Contact</div>
-          <h2 class="contact__big">
-            <span class="line-mask"><span>Let's deploy</span></span>
-            <span class="line-mask"><span><em class="grad-text">something.</em></span></span>
-          </h2>
+      <section class="why wrap" id="why">
+        <h2 class="big">Why Mistral.</h2>
+        <div class="why__grid" id="whyGrid"></div>
+      </section>
+
+      <section class="sides wrap" id="sides">
+        <h2 class="big">Side dishes.</h2>
+        <div class="sides__list" id="sidesList"></div>
+        <div class="pantry" id="pantry"></div>
+      </section>
+
+      <section class="contact" id="contact">
+        <div class="contact__frame">
+          <p class="contact__k">Table for two?</p>
+          <h2 class="wordmark wordmark--contact"><span class="wm-line">let's talk</span></h2>
           <div class="contact__row">
-            <div class="contact__links" id="contactLinks"></div>
-            <button class="btn-mag" id="copyEmail" type="button" data-magnetic><span>Copy my email</span></button>
+            <button class="pill pill--dark pill--big" id="copyEmail" type="button">Copy my email</button>
+            <a class="pill pill--big" id="mailLink" href="#">Write to me</a>
+            <a class="pill pill--big" id="liLink" href="#" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="pill pill--big" id="ghLink" href="#" target="_blank" rel="noopener">GitHub</a>
           </div>
         </div>
-        <footer class="footer mono">
+        <footer class="foot">
           <span>© 2026 Robin Cacarié</span>
-          <span>Hand-written shaders · three.js · GSAP · Lenis</span>
-          <span class="hide-touch">Press ⌘K for the terminal</span>
+          <span>The cloche is rendered live with three.js</span>
+          <a href="#top">Back to the top ↑</a>
         </footer>
       </section>
     </main>
@@ -206,18 +132,10 @@
     <aside class="drawer" id="drawer" aria-hidden="true">
       <div class="drawer__scrim" data-close></div>
       <div class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" data-lenis-prevent>
-        <button class="drawer__close mono" type="button" data-close aria-label="Close case study">Close ✕</button>
+        <button class="pill drawer__close" type="button" data-close aria-label="Close case study">Close ✕</button>
         <div id="drawerBody"></div>
       </div>
     </aside>
-
-    <div class="term" id="term" role="dialog" aria-modal="true" aria-label="Terminal">
-      <div class="term__win">
-        <div class="term__bar mono"><i></i><i></i><i></i><span>robin@portfolio: ~</span></div>
-        <div class="term__out" id="termOut"></div>
-        <label class="term__in"><span>❯</span><input id="termIn" autocomplete="off" spellcheck="false" aria-label="Command" /></label>
-      </div>
-    </div>
     <div class="toast" id="toast"></div>
 
     <script type="module" src="/src/main.ts"></script>
