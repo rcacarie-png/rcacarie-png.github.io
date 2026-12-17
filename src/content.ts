@@ -72,10 +72,10 @@ export const fieldItems: FieldItem[] = [
   {
     kicker: 'Orders by e-mail',
     title: 'An order desk that shows its work.',
-    text: { eng: 'Prototype in 3 weeks: every value linked to its source.', exec: 'Staff validate orders instead of retyping them.' },
+    text: { eng: 'Built in 3 weeks, now in production: every value linked to its source.', exec: 'Staff validate orders instead of retyping them.' },
     detail: {
       eng: '68 commits in 3 weeks. An agent sorts incoming order e-mails; the app shows the order PDF next to the structured order, and hovering a value highlights its source (pdf.js + coordinate overlays). Rules: customer habits, delivery plan, catalogue price. React/TS, Node.',
-      exec: 'About 500 orders a day arrive by e-mail and are typed by hand. The prototype reads them, checks them against each customer’s habits and price list, and puts the evidence next to every value. Estimated: the biggest gain of the pilot.',
+      exec: 'About 600 orders a day used to arrive by e-mail and be typed by hand. Now in production, the agent reads them, checks them against each customer’s habits and price list, and puts the evidence next to every value. Each order now takes 10 to 15 seconds to validate instead of 5 to 6 minutes.',
     },
   },
   {
@@ -359,7 +359,7 @@ export type Step = { n: string; title: string; text: string; proof: string }
 export const method: Step[] = [
   { n: '01', title: 'Discover', text: 'Start from the irritant, never from the tech.', proof: '350+ use cases mapped with clients' },
   { n: '02', title: 'Quantify', text: 'Put a number on it before building. Demonstrated and potential, never mixed.', proof: '€32k/yr demonstrated in a 4-week pilot' },
-  { n: '03', title: 'Prototype', text: 'Make it clickable in days, with the client’s real rules.', proof: 'Order-desk prototype in 3 weeks' },
+  { n: '03', title: 'Prototype', text: 'Make it clickable in days, with the client’s real rules.', proof: 'Order desk built in 3 weeks, now in production' },
   { n: '04', title: 'Evaluate', text: 'Golden sets before opinions. Freeze the test, run it once.', proof: '93% vs 28% for the bare model' },
   { n: '05', title: 'Harden', text: 'Deterministic where possible, agentic where needed.', proof: '~85% of records never cost a token' },
   { n: '06', title: 'Adopt', text: 'Train, hand over, read out to leadership.', proof: 'Trainings, playbooks, ROI read-outs' },
